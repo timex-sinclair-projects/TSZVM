@@ -1,0 +1,9 @@
+build/
+*.tap
+*.dck
+*.z3
+*.z4
+*.z5
+*.z8
+__pycache__/
+.codegraph/

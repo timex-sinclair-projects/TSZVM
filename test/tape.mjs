@@ -1,0 +1,20 @@
+import {Box,Recorder,M} from "./machine.mjs";
+// Zork I (r119) as a cartridge: save to cassette, restore, restart, quit.  node test/tape.mjs zork1.dck
+const b=new Box(); b.cart(process.argv[2]); b.run(200); b.settle();
+const line=(s)=>{b.type(s); b.key("\n"); return b.settle()};
+line("open mailbox"); line("take leaflet"); 
+const rec=new Recorder(b);
+b.type("save"); b.key("\n"); b.settle(); console.log(b.text().split("\n").slice(-4).join("\n"));
+b.type("1"); b.key("\n"); b.settle(); console.log(b.text().split("\n").slice(-3).join("\n"));
+b.key(" "); console.log("frames",b.settle(20000,60));
+console.log(b.text().split("\n").slice(-5).join("\n"));
+const tap=rec.tap(); console.log(rec.blocks.map(x=>[x[0],x.length,x.reduce((a,c)=>a^c,0)].join("/")));
+line("n"); line("inventory");
+b.type("restore"); b.key("\n"); b.settle();
+console.log("insert",M.insertTap(b.m,tap));
+b.key("\n"); console.log("frames",b.settle(20000,60));
+line("look"); line("inventory"); console.log(b.text());
+b.type("restart"); b.key("\n"); b.settle(); b.type("y"); b.key("\n"); b.settle(); line("inventory"); console.log(b.text());
+b.type("restore"); b.key("\n"); b.settle(); b.key("\x1b"); b.settle(); console.log(b.text().split("\n").slice(-6).join("\n"));
+b.type("quit"); b.key("\n"); b.settle(); b.type("y"); b.key("\n"); b.settle(); console.log(b.text().split("\n").slice(-6).join("\n"));
+b.key(" "); b.run(300); b.settle(); console.log(b.text());
